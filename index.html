@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B2D5B" />
+  <title>Atenciones de Enfermería | Insularmed</title>
+  <!-- Favicon e icono instalable: coloca logo_insularmed.png en la misma carpeta -->
+  <link rel="icon" type="image/png" href="logo_insularmed.png" />
+  <link rel="apple-touch-icon" href="logo_insularmed.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --blue-dark: #0B2D5B;
+      --blue-med: #154A8A;
+      --blue-light: #EBF2FA;
+      --red: #C8102E;
+      --red-dark: #9E0B23;
+      --yellow: #EAB308;
+      --green: #16A34A;
+      --green-dark: #12803A;
+      --wa-dark: #128C7E;
+      --gray-900: #111827;
+      --gray-700: #374151;
+      --gray-500: #6B7280;
+      --gray-300: #D1D5DB;
+      --gray-200: #E5E7EB;
+      --gray-100: #F3F4F6;
+      --white: #FFFFFF;
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(11, 45, 91, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+
+    /* PANTALLA DE LOGIN */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-med) 100%);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+      border-top: 5px solid var(--red);
+    }
+    .login-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .login-brand .logo-wrap {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(11,45,91,0.12);
+    }
+    .login-brand h2 { color: var(--blue-dark); font-size: 1.25rem; }
+    .login-brand p { color: var(--gray-500); font-size: 0.85rem; }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue-med) 100%);
+      color: var(--white);
+      padding: 14px 20px;
+      border-bottom: 4px solid var(--red);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .brand-logo-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .logo-fallback {
+      display: none;
+      font-weight: 800;
+      font-size: 11px;
+      color: var(--blue-dark);
+      text-align: center;
+      line-height: 1.1;
+    }
+    .brand-text h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand-text p { font-size: 0.8rem; opacity: 0.9; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sync-meta {
+      font-size: 0.72rem;
+      opacity: 0.95;
+      background: rgba(255,255,255,0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* TABS */
+    .tabs {
+      max-width: 1280px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--white);
+      color: var(--blue-dark);
+      border: 1px solid var(--gray-300);
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--blue-dark);
+      color: var(--white);
+      border-color: var(--blue-dark);
+    }
+
+    /* LAYOUT */
+    .container { max-width: 1280px; margin: 16px auto; padding: 0 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border-top: 3px solid var(--blue-med);
+      margin-bottom: 16px;
+    }
+    .card.red-top { border-top-color: var(--red); }
+    .card.green-top { border-top-color: var(--green); }
+    .card h2 {
+      font-size: 1.05rem;
+      color: var(--blue-dark);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: var(--white);
+      color: var(--gray-900);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    input[readonly] {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      font-weight: 700;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    input:focus:not([readonly]), select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-med);
+      box-shadow: 0 0 0 3px rgba(21, 74, 138, 0.14);
+    }
+
+    .estadia-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      width: 100%;
+      min-height: 40px;
+    }
+
+    /* CHIPS */
+    .chip-input-row { display: flex; gap: 8px; }
+    .chip-input-row input { flex: 1; }
+    .chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      min-height: 36px;
+      padding: 6px;
+      background: var(--gray-100);
+      border: 1px dashed var(--gray-300);
+      border-radius: 8px;
+    }
+    .chips-empty { font-size: 0.8rem; color: var(--gray-500); font-style: italic; padding: 3px 4px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border: 1px solid #BCD3EE;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--red);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    /* QUICK TAGS */
+    .quick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .quick-tag {
+      background: var(--white);
+      border: 1px solid var(--gray-300);
+      color: var(--blue-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-tag:hover { background: var(--blue-light); border-color: var(--blue-med); }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--blue-dark); color: var(--white); }
+    .btn-primary:hover { background: var(--blue-med); }
+    .btn-secondary { background: var(--gray-200); color: var(--gray-900); }
+    .btn-secondary:hover { background: var(--gray-300); }
+    .btn-wa { background: var(--wa-dark); color: var(--white); }
+    .btn-wa:hover { background: var(--green-dark); }
+    .btn-red { background: var(--red); color: var(--white); }
+    .btn-red:hover { background: var(--red-dark); }
+    .btn-yellow { background: var(--yellow); color: var(--gray-900); }
+    .btn-outline-white {
+      background: rgba(255,255,255,0.14);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+    /* WHATSAPP PREVIEW */
+    .wa-box {
+      background: #E5DDD5;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid #D1C7BD;
+    }
+    .wa-bubble {
+      background: #DCF8C6;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      color: #111;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    /* KPIS & TABLES */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--blue-dark);
+    }
+    .kpi.red { border-left-color: var(--red); }
+    .kpi.green { border-left-color: var(--green); }
+    .kpi.yellow { border-left-color: var(--yellow); }
+    .kpi .num { font-size: 1.5rem; font-weight: 800; color: var(--blue-dark); }
+    .kpi .lbl { font-size: 0.8rem; color: var(--gray-500); font-weight: 600; }
+
+    .report-filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: var(--blue-light);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: var(--blue-dark);
+    }
+
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--gray-200);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--blue-dark); color: var(--white); font-weight: 600; white-space: nowrap; }
+    tr:hover td { background: var(--blue-light); }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: #DCFCE7; color: #166534; }
+    .pill-warn { background: #FEF9C3; color: #854D0E; }
+    .pill-admin { background: #FEE2E2; color: #991B1B; }
+    .pill-op { background: rgba(255,255,255,0.2); color: var(--white); border: 1px solid rgba(255,255,255,0.35); }
+    .admin-only { display: none !important; }
+    body.is-admin .admin-only { display: inline-flex !important; }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 45, 91, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: var(--radius);
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    pre.code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      overflow-x: auto;
+      margin-top: 10px;
+      max-height: 300px;
+      line-height: 1.4;
+    }
+
+    /* TOAST */
+    #toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 350px;
+    }
+    .toast {
+      background: var(--blue-dark);
+      color: var(--white);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+      border-left: 4px solid var(--green);
+    }
+    .toast.error { border-left-color: var(--red); }
+    .toast.info { border-left-color: var(--yellow); }
+
+    @media print {
+      @page { size: letter portrait; margin: 12mm; }
+      header, .tabs, .no-print, #toast-container, #modal-sheets, #login-screen { display: none !important; }
+      body { background: var(--white); padding: 0; }
+      .tab-panel { display: none !important; }
+      #tab-reporte { display: block !important; }
+      .card { box-shadow: none; border: 1px solid #CCC; page-break-inside: avoid; }
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      header { position: static; padding: 12px 14px; }
+      .header-inner { flex-direction: column; align-items: flex-start; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1 1 auto; min-height: 40px; font-size: 0.8rem; }
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .tabs { flex-wrap: nowrap; overflow-x: auto; }
+      .tab-btn { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
+      input, select, textarea { font-size: 16px; min-height: 44px; }
+      .chip-input-row, .btn-row { flex-direction: column; }
+      .chip-input-row .btn, .btn-row .btn { width: 100%; min-height: 44px; }
+      table { min-width: 900px; }
+      #tabla-areas, #tabla-tipos, #tabla-estados { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== PANTALLA DE ACCESO ==================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo-wrap">
+        <img class="brand-logo-img" src="logo_insularmed.png" alt="Insularmed"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="logo-fallback">INSULAR<br>MED</div>
+      </div>
+      <h2>Enfermería y Observación</h2>
+      <p>Control de Acceso • Insularmed</p>
+    </div>
+    <form onsubmit="iniciarSesion(event)">
+      <div style="margin-bottom:12px;">
+        <label for="login-user">👤 Usuario:</label>
+        <input type="text" id="login-user" autocomplete="username" placeholder="Ej: admin o enf1" required />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label for="login-pass">🔑 Contraseña:</label>
+        <input type="password" id="login-pass" autocomplete="current-password" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; min-height:44px; font-size:0.95rem;">
+        🔓 Iniciar Sesión
+      </button>
+      <p style="font-size:0.75rem; color:var(--gray-500); text-align:center; margin-top:12px;">
+        Todo acceso queda registrado automáticamente con fecha y hora en Google Sheets.
+      </p>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== HEADER ==================== -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo-wrap">
+        <!-- Coloca el archivo logo_insularmed.png en la misma carpeta que este index.html -->
+        <img class="brand-logo-img" src="logo_insularmed.png" alt="Insularmed"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="logo-fallback">INSULAR<br>MED</div>
+      </div>
+      <div class="brand-text">
+        <h1>Insularmed - Observación y Enfermería</h1>
+        <p>Registro de Atenciones • Estancias • Reportes por Turno</p>
+      </div>
+    </div>
+    <div class="header-actions no-print">
+      <span id="user-badge" class="status-pill pill-op">👤 Sin sesión</span>
+      <span id="sheet-status" class="status-pill pill-warn admin-only">Sheets: Sin configurar</span>
+      <span id="last-sync" class="sync-meta">Últ. sinc.: —</span>
+      <button type="button" id="btn-install-app" class="btn btn-yellow" style="display:none;" onclick="instalarApp()">📲 Instalar App</button>
+      <button type="button" class="btn btn-outline-white admin-only" onclick="openModal('modal-sheets')">⚙️ Google Sheets / Código</button>
+      <button type="button" class="btn btn-red" onclick="cerrarSesion()">🚪 Salir</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs no-print">
+  <button type="button" class="tab-btn active" onclick="switchTab('nuevo', this)">🩺 Nueva Atención</button>
+  <button type="button" class="tab-btn" onclick="switchTab('reporte', this)">📊 Reporte Diario (12h / 24h)</button>
+  <button type="button" class="tab-btn" onclick="switchTab('historial', this)">🗂️ Historial de Atenciones</button>
+</div>
+
+<div class="container">
+
+  <!-- ==================== TAB 1: NUEVA ATENCIÓN ==================== -->
+  <section id="tab-nuevo" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span>📋 Registro de Atención de Enfermería</span>
+          <button type="button" class="btn btn-yellow" onclick="cargarDemo()">✨ Datos de Prueba</button>
+        </h2>
+
+        <form id="enf-form" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="full">
+              <label for="paciente">🤧 Nombre y Apellido:</label>
+              <input type="text" id="paciente" placeholder="Nombre y apellido del paciente" oninput="updatePreview()" />
+            </div>
+
+            <div>
+              <label for="edad">🎂 Edad:</label>
+              <input type="text" id="edad" placeholder="Ej: 42 años" oninput="updatePreview()" />
+            </div>
+            <div>
+              <label for="sexo">⚧️ Sexo:</label>
+              <select id="sexo" onchange="updatePreview()">
+                <option value="">Seleccionar...</option>
+                <option value="Femenino">Femenino</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Otro / No especificado">Otro / No especificado</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="cedula">🆔 Cédula:</label>
+              <input type="text" id="cedula" placeholder="Ej: V-18.456.789" oninput="updatePreview()" />
+            </div>
+            <div>
+              <label for="tipoPaciente">📝 Tipo de Paciente:</label>
+              <select id="tipoPaciente" onchange="updatePreview()">
+                <option value="">Seleccionar...</option>
+                <option value="Afiliado">Afiliado</option>
+                <option value="No Afiliado">No Afiliado</option>
+                <option value="Seguros">Seguros</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="horaIngreso">🕰️ Hora Ingreso:</label>
+              <input type="time" id="horaIngreso" oninput="calcularEstadia(); updatePreview();" />
+            </div>
+            <div>
+              <label for="horaEgreso">🕰️ Hora Egreso:</label>
+              <input type="time" id="horaEgreso" oninput="calcularEstadia(); updatePreview();" />
+            </div>
+
+            <div class="full">
+              <label>⏱️ Tiempo de Estadía / Hospitalización (Automático):</label>
+              <div id="estadia-display" class="estadia-badge">⏱️ En observación / pendiente por egreso</div>
+            </div>
+
+            <div class="full">
+              <label for="motivo">🩺 Motivo de Consulta:</label>
+              <input type="text" id="motivo" placeholder="Ej: Fiebre, dolor abdominal, cefalea intensa..." oninput="updatePreview()" />
+            </div>
+
+            <div class="full">
+              <label for="diagnostico">🩺 Diagnóstico Médico:</label>
+              <input type="text" id="diagnostico" placeholder="Ej: Síndrome febril agudo, gastroenteritis..." oninput="updatePreview()" />
+            </div>
+
+            <div>
+              <label for="area">📍 Área:</label>
+              <select id="area" onchange="updatePreview()">
+                <option value="">Seleccionar área...</option>
+                <option value="Observación Adulto">Observación Adulto</option>
+                <option value="Observación Pediátrica">Observación Pediátrica</option>
+                <option value="Sala de Tratamiento">Sala de Tratamiento</option>
+                <option value="Triaje / Emergencia">Triaje / Emergencia</option>
+                <option value="Consultorio Médico">Consultorio Médico</option>
+                <option value="Nebulización">Nebulización</option>
+                <option value="Cura y Sutura">Cura y Sutura</option>
+              </select>
+            </div>
+            <div>
+              <label for="medico">👨‍⚕️ Médico a cargo:</label>
+              <input type="text" id="medico" placeholder="Ej: Dr. Alejandro Ríos" oninput="updatePreview()" />
+            </div>
+
+            <div class="full">
+              <label for="estadoActual">📄 Estado actual:</label>
+              <select id="estadoActual" onchange="updatePreview()">
+                <option value="">Seleccionar estado...</option>
+                <option value="En observación">En observación</option>
+                <option value="Estable">Estable</option>
+                <option value="Mejorado / Alta médica">Mejorado / Alta médica</option>
+                <option value="En tratamiento">En tratamiento</option>
+                <option value="Delicado / En espera de traslado">Delicado / En espera de traslado</option>
+                <option value="Referido a otro centro">Referido a otro centro</option>
+                <option value="Retiro voluntario">Retiro voluntario</option>
+              </select>
+            </div>
+
+            <!-- SIGNOS VITALES (SUGERENCIA RELEVANTE) -->
+            <div class="full">
+              <label>❤️ Signos Vitales de Ingreso (Opcional pero recomendado):</label>
+              <div class="form-grid-3">
+                <input type="text" id="sv-ta" placeholder="T/A (Ej: 120/80)" oninput="updatePreview()" />
+                <input type="text" id="sv-fc" placeholder="FC (lpm)" oninput="updatePreview()" />
+                <input type="text" id="sv-sat" placeholder="SatO2 (%) / Temp (°C)" oninput="updatePreview()" />
+              </div>
+            </div>
+
+            <!-- INTERVENCIONES (CHIPS) -->
+            <div class="full">
+              <label for="input-intervencion">💊 Intervenciones (Agregar una o varias):</label>
+              <div class="chip-input-row">
+                <input type="text" id="input-intervencion" enterkeyhint="next"
+                       placeholder="Ej: Vía periférica, Dipirona 1g EV..."
+                       onkeydown="handleIntKey(event)" />
+                <button type="button" class="btn btn-primary" onclick="addIntervencion()">➕ Agregar</button>
+              </div>
+              <div class="quick-tags">
+                <button type="button" class="quick-tag" onclick="addQuickInt('Control de signos vitales')">+ Signos vitales</button>
+                <button type="button" class="quick-tag" onclick="addQuickInt('Vía periférica permeable')">+ Vía periférica</button>
+                <button type="button" class="quick-tag" onclick="addQuickInt('Hidratación parenteral')">+ Hidratación</button>
+                <button type="button" class="quick-tag" onclick="addQuickInt('Nebulización')">+ Nebulización</button>
+                <button type="button" class="quick-tag" onclick="addQuickInt('Glicemia capilar')">+ Glicemia</button>
+                <button type="button" class="quick-tag" onclick="addQuickInt('EKG')">+ EKG</button>
+                <button type="button" class="quick-tag" onclick="addQuickInt('Oxigenoterapia')">+ Oxígeno</button>
+              </div>
+              <div id="chips-intervenciones" class="chips-list"></div>
+            </div>
+
+            <div class="full">
+              <label for="observacion">📝 Observación:</label>
+              <textarea id="observacion" placeholder="Evolución, respuesta al tratamiento, indicaciones de egreso..." oninput="updatePreview()"></textarea>
+            </div>
+
+            <div class="full">
+              <label for="reportadoPor">🖊️ Reportado por (Automático del usuario activo):</label>
+              <input type="text" id="reportadoPor" readonly />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-wa" onclick="registrarYEnviarWhatsApp()">📲 Registrar y Enviar por WhatsApp</button>
+            <button type="button" class="btn btn-primary" onclick="soloRegistrar()">💾 Solo Guardar</button>
+            <button type="button" class="btn btn-secondary" onclick="limpiarFormulario()">🧹 Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- VISTA PREVIA WHATSAPP -->
+      <div class="card green-top">
+        <h2>💬 Vista Previa para WhatsApp</h2>
+        <div class="wa-box">
+          <div id="wa-preview" class="wa-bubble"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="copiarTicket()">📋 Copiar Reporte</button>
+          <button type="button" class="btn btn-wa" onclick="abrirWhatsApp(document.getElementById('wa-preview').textContent)">Abrir WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: REPORTE DIARIO ==================== -->
+  <section id="tab-reporte" class="tab-panel">
+    <div class="card red-top">
+      <h2>
+        <span>📊 Reporte Diario de Enfermería</span>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="date" id="reporte-fecha" onchange="renderReporte()" style="width:auto;" />
+          <button type="button" class="btn btn-primary" onclick="sincronizarDesdeSheets(false)">🔄 Sincronizar</button>
+          <button type="button" class="btn btn-wa" onclick="enviarResumenWhatsApp()">📲 Enviar por WhatsApp</button>
+          <button type="button" class="btn btn-secondary" onclick="copiarResumen()">📋 Copiar Resumen</button>
+          <button type="button" class="btn btn-secondary" onclick="exportarCSV()">⬇️ Exportar CSV</button>
+          <button type="button" class="btn btn-red" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+      </h2>
+
+      <div class="report-filter-bar no-print">
+        <label for="reporte-modo" style="margin:0; font-weight:700; color:var(--blue-dark);">⏱️ Periodo:</label>
+        <select id="reporte-modo" onchange="renderReporte()" style="width:auto; min-width:240px;">
+          <option value="24h">Turno 24h (7:00 AM → 7:00 AM)</option>
+          <option value="12h_dia">Turno Diurno 12h (7:00 AM → 7:00 PM)</option>
+          <option value="12h_noche">Turno Nocturno 12h (7:00 PM → 7:00 AM)</option>
+          <option value="dia">Día calendario (00:00 a 23:59)</option>
+          <option value="todas">Todas las fechas</option>
+        </select>
+        <span id="reporte-contador-info" style="font-weight:600;">Mostrando 0 registros</span>
+      </div>
+
+      <div class="kpi-grid" id="reporte-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>📍 Por Área</h2>
+          <div class="table-wrap"><table id="tabla-areas"></table></div>
+        </div>
+        <div class="card">
+          <h2>📝 Por Tipo de Paciente</h2>
+          <div class="table-wrap"><table id="tabla-tipos"></table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📄 Por Estado Actual</h2>
+        <div class="table-wrap"><table id="tabla-estados"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: HISTORIAL ==================== -->
+  <section id="tab-historial" class="tab-panel">
+    <div class="card">
+      <h2>
+        <span>🗂️ Historial de Atenciones</span>
+        <input type="text" id="buscar-historial" placeholder="Buscar por paciente, cédula, diagnóstico, área..." oninput="renderHistorial()" style="max-width:360px;" />
+      </h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Paciente</th>
+              <th>Edad / Sexo</th>
+              <th>Cédula</th>
+              <th>Tipo Paciente</th>
+              <th>Ingreso / Egreso</th>
+              <th>Estadía</th>
+              <th>Diagnóstico</th>
+              <th>Área</th>
+              <th>Médico</th>
+              <th>Estado</th>
+              <th>Intervenciones</th>
+              <th>Reportado por</th>
+              <th class="no-print">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="historial-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL GOOGLE SHEETS -->
+<div id="modal-sheets" class="modal-backdrop">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="color:var(--blue-dark); font-size:1.1rem;">⚙️ Enlace con Google Sheets (Atenciones + Accesos)</h2>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('modal-sheets')">✖</button>
+    </div>
+
+    <label for="sheets-url">URL de la Aplicación Web (termina en <code>/exec</code>):</label>
+    <div class="chip-input-row" style="margin-bottom:12px;">
+      <input type="text" id="sheets-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      <button type="button" class="btn btn-primary" onclick="guardarUrlSheets()">💾 Guardar URL</button>
+    </div>
+
+    <p style="font-size:0.84rem; color:var(--gray-700);">
+      Copia este código en <b>Extensiones → Apps Script</b> de tu hoja de Google Sheets, ejecuta <code>inicializarHojas()</code> una vez y publícalo como <b>Aplicación web</b> (<i>Ejecutar como: Yo</i> / <i>Acceso: Cualquier persona</i>). Creará dos pestañas automáticamente: <b>Atenciones</b> y <b>Accesos</b>.
+    </p>
+    <pre class="code-box" id="apps-script-code">const HOJA_ATENCIONES = 'Atenciones';
+const HOJA_ACCESOS = 'Accesos';
+
+function inicializarHojas() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  let h1 = ss.getSheetByName(HOJA_ATENCIONES) || ss.insertSheet(HOJA_ATENCIONES);
+  const enc1 = [
+    'Fecha Registro', 'Nombre y Apellido', 'Edad', 'Sexo', 'Cédula',
+    'Tipo de Paciente', 'Hora Ingreso', 'Hora Egreso', 'Tiempo Estadía',
+    'Motivo de Consulta', 'Diagnóstico Médico', 'Área', 'Médico a cargo',
+    'Estado actual', 'Signos Vitales', 'Intervenciones', 'Observación', 'Reportado por'
+  ];
+  h1.getRange(1, 1, 1, enc1.length).setValues([enc1])
+    .setBackground('#0B2D5B').setFontColor('#FFFFFF').setFontWeight('bold');
+  h1.setFrozenRows(1);
+
+  let h2 = ss.getSheetByName(HOJA_ACCESOS) || ss.insertSheet(HOJA_ACCESOS);
+  const enc2 = ['Fecha', 'Hora', 'Usuario', 'Nombre', 'Rol', 'Acción'];
+  h2.getRange(1, 1, 1, enc2.length).setValues([enc2])
+    .setBackground('#C8102E').setFontColor('#FFFFFF').setFontWeight('bold');
+  h2.setFrozenRows(1);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+    const d = JSON.parse(e.postData.contents);
+
+    if (d.action === 'log_access') {
+      let hAcc = ss.getSheetByName(HOJA_ACCESOS);
+      if (!hAcc) { inicializarHojas(); hAcc = ss.getSheetByName(HOJA_ACCESOS); }
+      hAcc.appendRow([
+        d.fecha || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'),
+        d.hora || Utilities.formatDate(new Date(), tz, 'HH:mm:ss'),
+        d.usuario || '', d.nombre || '', d.rol || '', d.evento || 'INICIO_SESION'
+      ]);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    let h = ss.getSheetByName(HOJA_ATENCIONES);
+    if (!h) { inicializarHojas(); h = ss.getSheetByName(HOJA_ATENCIONES); }
+    const interv = Array.isArray(d.intervenciones) ? d.intervenciones.join(', ') : (d.intervenciones || '');
+    h.appendRow([
+      d.fecha || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'),
+      d.paciente || '', d.edad || '', d.sexo || '', d.cedula || '',
+      d.tipoPaciente || '', d.horaIngreso || '', d.horaEgreso || '', d.estadia || '',
+      d.motivo || '', d.diagnostico || '', d.area || '', d.medico || '',
+      d.estadoActual || '', d.signosVitales || '', interv, d.observacion || '', d.reportadoPor || ''
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const tz = ss.getSpreadsheetTimeZone() || Session.getScriptTimeZone();
+  const h = ss.getSheetByName(HOJA_ATENCIONES);
+  if (!h) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, registros: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const vals = h.getDataRange().getValues();
+  if (vals.length &lt;= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, registros: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const fmtF = v => v instanceof Date ? Utilities.formatDate(v, tz, 'yyyy-MM-dd') : String(v || '').slice(0, 10);
+  const fmtH = v => v instanceof Date ? Utilities.formatDate(v, tz, 'HH:mm') : String(v || '');
+  const registros = vals.slice(1).map(f => ({
+    fecha: fmtF(f[0]),
+    paciente: String(f[1] || ''),
+    edad: String(f[2] || ''),
+    sexo: String(f[3] || ''),
+    cedula: String(f[4] || ''),
+    tipoPaciente: String(f[5] || ''),
+    horaIngreso: fmtH(f[6]),
+    horaEgreso: fmtH(f[7]),
+    estadia: String(f[8] || ''),
+    motivo: String(f[9] || ''),
+    diagnostico: String(f[10] || ''),
+    area: String(f[11] || ''),
+    medico: String(f[12] || ''),
+    estadoActual: String(f[13] || ''),
+    signosVitales: String(f[14] || ''),
+    intervenciones: String(f[15] || '').split(',').map(s => s.trim()).filter(Boolean),
+    observacion: String(f[16] || ''),
+    reportadoPor: String(f[17] || '')
+  }));
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, registros }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary" onclick="copyTextSafe(document.getElementById('apps-script-code').textContent, 'Código de Google Apps Script copiado.')">📋 Copiar Código Apps Script</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+  const STORAGE_KEY = 'insularmed_enfermeria_v1';
+  const URL_KEY = 'insularmed_enf_sheets_url';
+  const SESSION_KEY = 'insularmed_enf_session';
+  // Pega aquí tu URL /exec de Google Apps Script para conectar todos los dispositivos automáticamente
+  const DEFAULT_SHEETS_URL = '';
+
+  // Usuarios del sistema (puedes agregar o modificar el personal de enfermería aquí)
+  const USUARIOS = {
+    admin: { pass: 'insular2026', nombre: 'Lcdo. Emiluis Lárez', rol: 'ADMIN' },
+    enf1:  { pass: 'enfRaLo*2026', nombre: 'Lcda. Raquel López', rol: 'ENFERMERIA' },
+    enf2:  { pass: 'enfPaRo**2026', nombre: 'Lcda. Paola Rojas', rol: 'ENFERMERIA' },
+    enf3:  { pass: 'enfBeAl#2026', nombre: 'Lcda. Beatriz Alfonzo', rol: 'ENFERMERIA' },
+    enf4:  { pass: 'enfElMa##2026', nombre: 'Lcda. Elisa Marín', rol: 'ENFERMERIA' },
+    enf5:  { pass: 'enfEmAg$$2026', nombre: 'Lcda. Emelis Aguilera', rol: 'ENFERMERIA' },
+    enf6:  { pass: 'enfIsQu$$$2026', nombre: 'Lcda. Ismery Quijada', rol: 'ENFERMERIA' },
+    enf7:  { pass: 'enfFrJi@2026', nombre: 'Lcda. Frangelis Jimenez', rol: 'ENFERMERIA' },
+    enf8:  { pass: 'enfMaBr%%2026', nombre: 'Lcdo. Manuel Brito', rol: 'ENFERMERIA' }
+  };
+
+  let currentUser = null;
+  let registros = [];
+  let intervencionesList = [];
+  let deferredPrompt = null;
+
+  try {
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(s)) registros = s;
+  } catch (e) { registros = []; }
+
+  function getSheetsUrl() {
+    return (localStorage.getItem(URL_KEY) || DEFAULT_SHEETS_URL || '').trim();
+  }
+
+  function showToast(msg, type = 'ok') {
+    const c = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function copyTextSafe(text, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg || 'Copiado.'); }
+    catch (e) { showToast('No se pudo copiar.', 'error'); }
+    document.body.removeChild(ta);
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function nowTime() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function nowTimeSec() {
+    const d = new Date();
+    return nowTime() + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+
+  /* ---- CONTROL DE ACCESO Y REGISTRO EN SHEETS ---- */
+  function registrarAccesoSheets(userObj, evento) {
+    const url = getSheetsUrl();
+    if (!url) return;
+    fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'log_access',
+        fecha: todayISO(),
+        hora: nowTimeSec(),
+        usuario: userObj.usuario,
+        nombre: userObj.nombre,
+        rol: userObj.rol,
+        evento
+      })
+    }).catch(() => {});
+  }
+
+  function aplicarSesion(userObj) {
+    currentUser = userObj;
+    const isAdmin = userObj.rol === 'ADMIN';
+    document.body.classList.toggle('is-admin', isAdmin);
+    document.getElementById('login-screen').style.display = 'none';
+    const badge = document.getElementById('user-badge');
+    badge.textContent = (isAdmin ? '🛡️ ' : '👩‍⚕️ ') + userObj.nombre;
+    badge.className = 'status-pill ' + (isAdmin ? 'pill-admin' : 'pill-op');
+    document.getElementById('reportadoPor').value = userObj.nombre;
+    updatePreview();
+    renderHistorial();
+    if (getSheetsUrl()) sincronizarDesdeSheets(true);
+  }
+
+  function iniciarSesion(e) {
+    e.preventDefault();
+    const u = (document.getElementById('login-user').value || '').trim().toLowerCase();
+    const p = document.getElementById('login-pass').value || '';
+    const rec = USUARIOS[u];
+    if (!rec || rec.pass !== p) {
+      showToast('Usuario o contraseña incorrectos.', 'error');
+      return;
+    }
+    const userObj = { usuario: u, nombre: rec.nombre, rol: rec.rol };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+    document.getElementById('login-pass').value = '';
+    aplicarSesion(userObj);
+    registrarAccesoSheets(userObj, 'INICIO_SESION');
+    showToast(`Bienvenido(a), ${userObj.nombre}`);
+  }
+
+  function cerrarSesion() {
+    if (currentUser) registrarAccesoSheets(currentUser, 'CIERRE_SESION');
+    sessionStorage.removeItem(SESSION_KEY);
+    currentUser = null;
+    document.body.classList.remove('is-admin');
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+
+  /* ---- CÁLCULO AUTOMÁTICO DE ESTADÍA ---- */
+  function calcularEstadia() {
+    const hi = document.getElementById('horaIngreso').value;
+    const he = document.getElementById('horaEgreso').value;
+    const box = document.getElementById('estadia-display');
+    if (!hi || !he) {
+      box.textContent = '⏱️ En observación / pendiente por egreso';
+      return 'En observación';
+    }
+    const [h1, m1] = hi.split(':').map(Number);
+    const [h2, m2] = he.split(':').map(Number);
+    let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+    if (diff < 0) diff += 24 * 60; // cruza medianoche
+    const hrs = Math.floor(diff / 60);
+    const mins = diff % 60;
+    const texto = hrs > 0 ? `${hrs} h ${mins} min` : `${mins} min`;
+    box.textContent = `⏱️ Tiempo de estadía: ${texto}`;
+    return texto;
+  }
+
+  /* ---- CHIPS DE INTERVENCIONES ---- */
+  function handleIntKey(e) {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      addIntervencion();
+    }
+  }
+  function addIntervencion() {
+    const inp = document.getElementById('input-intervencion');
+    const raw = (inp.value || '').trim();
+    if (!raw) return;
+    raw.split(',').forEach(x => {
+      const c = x.trim();
+      if (c && !intervencionesList.includes(c)) intervencionesList.push(c);
+    });
+    inp.value = '';
+    inp.focus();
+    renderIntervenciones();
+    updatePreview();
+  }
+  function addQuickInt(label) {
+    if (!intervencionesList.includes(label)) {
+      intervencionesList.push(label);
+      renderIntervenciones();
+      updatePreview();
+    }
+  }
+  function removeIntervencion(i) {
+    intervencionesList.splice(i, 1);
+    renderIntervenciones();
+    updatePreview();
+  }
+  function renderIntervenciones() {
+    const box = document.getElementById('chips-intervenciones');
+    if (!intervencionesList.length) {
+      box.innerHTML = `<span class="chips-empty">Ninguna intervención agregada aún.</span>`;
+      return;
+    }
+    box.innerHTML = intervencionesList.map((txt, i) => `
+      <span class="chip">${escapeHtml(txt)} <button type="button" onclick="removeIntervencion(${i})">×</button></span>
+    `).join('');
+  }
+
+  /* ---- FORMULARIO Y WHATSAPP ---- */
+  function getFormData() {
+    const ta = document.getElementById('sv-ta').value.trim();
+    const fc = document.getElementById('sv-fc').value.trim();
+    const sat = document.getElementById('sv-sat').value.trim();
+    const svParts = [ta && `T/A: ${ta}`, fc && `FC: ${fc}`, sat && `SatO2/T°: ${sat}`].filter(Boolean);
+    return {
+      fecha: todayISO(),
+      paciente: document.getElementById('paciente').value.trim(),
+      edad: document.getElementById('edad').value.trim(),
+      sexo: document.getElementById('sexo').value,
+      cedula: document.getElementById('cedula').value.trim(),
+      tipoPaciente: document.getElementById('tipoPaciente').value,
+      horaIngreso: document.getElementById('horaIngreso').value,
+      horaEgreso: document.getElementById('horaEgreso').value,
+      estadia: calcularEstadia(),
+      motivo: document.getElementById('motivo').value.trim(),
+      diagnostico: document.getElementById('diagnostico').value.trim(),
+      area: document.getElementById('area').value,
+      medico: document.getElementById('medico').value.trim(),
+      estadoActual: document.getElementById('estadoActual').value,
+      signosVitales: svParts.join(' | '),
+      intervenciones: [...intervencionesList],
+      observacion: document.getElementById('observacion').value.trim(),
+      reportadoPor: currentUser ? currentUser.nombre : ''
+    };
+  }
+
+  function formatAtencionText(d) {
+    const interv = Array.isArray(d.intervenciones) ? d.intervenciones.join(', ') : (d.intervenciones || '');
+    return [
+      `*🚨 Insularmed - Observación*`,
+      `*🤧 Nombre y Apellido:* ${d.paciente || '-'}`,
+      `*🎂 Edad:* ${d.edad || '-'}`,
+      `*⚧️ Sexo:* ${d.sexo || '-'}`,
+      `*🆔 Cédula:* ${d.cedula || '-'}`,
+      `*📝 Tipo de Paciente:* ${d.tipoPaciente || '-'}`,
+      `*🕰️ Hora Ingreso:* ${d.horaIngreso || '-'}`,
+      `*🕰️ Hora Egreso:* ${d.horaEgreso || '-'}`,
+      `*⏱️ Tiempo de Estadía:* ${d.estadia || '-'}`,
+      `*🩺 Motivo de Consulta:* ${d.motivo || '-'}`,
+      `- *🩺 Diagnóstico Médico:* ${d.diagnostico || '-'}`,
+      `*📍 Área:* ${d.area || '-'}`,
+      `*👨‍⚕️ Médico a cargo:* ${d.medico || '-'}`,
+      `*📄 Estado actual:* ${d.estadoActual || '-'}`,
+      d.signosVitales ? `*❤️ Signos Vitales:* ${d.signosVitales}` : null,
+      `*💊 Intervenciones:* ${interv || '-'}`,
+      `- *Observación:* ${d.observacion || '-'}`,
+      `*🖊️ Reportado por:* ${d.reportadoPor || '-'}`
+    ].filter(Boolean).join('\n');
+  }
+
+  function updatePreview() {
+    document.getElementById('wa-preview').textContent = formatAtencionText(getFormData());
+  }
+
+  function cargarDemo() {
+    document.getElementById('paciente').value = 'Carmen Elena Morales';
+    document.getElementById('edad').value = '38 años';
+    document.getElementById('sexo').value = 'Femenino';
+    document.getElementById('cedula').value = 'V-19.342.118';
+    document.getElementById('tipoPaciente').value = 'Afiliado';
+    document.getElementById('horaIngreso').value = '08:15';
+    document.getElementById('horaEgreso').value = '10:45';
+    document.getElementById('motivo').value = 'Dolor abdominal tipo cólico y náuseas';
+    document.getElementById('diagnostico').value = 'Gastroenteritis aguda leve';
+    document.getElementById('area').value = 'Observación Adulto';
+    document.getElementById('medico').value = 'Dr. Alejandro Ríos';
+    document.getElementById('estadoActual').value = 'Mejorado / Alta médica';
+    document.getElementById('sv-ta').value = '115/75';
+    document.getElementById('sv-fc').value = '78';
+    document.getElementById('sv-sat').value = '99% / 36.7°C';
+    document.getElementById('observacion').value = 'Tolera vía oral, sin dolor. Se indica dieta blanda e hidratación.';
+    intervencionesList = ['Control de signos vitales', 'Vía periférica permeable', 'Hidratación parenteral'];
+    renderIntervenciones();
+    calcularEstadia();
+    updatePreview();
+    showToast('Datos de prueba cargados.', 'info');
+  }
+
+  function limpiarFormulario() {
+    document.getElementById('enf-form').reset();
+    document.getElementById('reportadoPor').value = currentUser ? currentUser.nombre : '';
+    intervencionesList = [];
+    renderIntervenciones();
+    calcularEstadia();
+    updatePreview();
+  }
+
+  async function saveRecord(d) {
+    registros.unshift(d);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    renderHistorial();
+    renderReporte();
+    const url = getSheetsUrl();
+    if (url) {
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(d)
+        });
+        setTimeout(() => sincronizarDesdeSheets(true), 1500);
+      } catch (e) {}
+    }
+  }
+
+  async function soloRegistrar() {
+    if (document.getElementById('input-intervencion').value.trim()) addIntervencion();
+    const d = getFormData();
+    if (!d.paciente || !d.area) {
+      showToast('Completa al menos Nombre y Apellido y Área.', 'error');
+      return;
+    }
+    await saveRecord(d);
+    showToast('Atención guardada correctamente.');
+    limpiarFormulario();
+  }
+
+  async function registrarYEnviarWhatsApp() {
+    if (document.getElementById('input-intervencion').value.trim()) addIntervencion();
+    const d = getFormData();
+    if (!d.paciente || !d.area) {
+      showToast('Completa al menos Nombre y Apellido y Área.', 'error');
+      return;
+    }
+    await saveRecord(d);
+    abrirWhatsApp(formatAtencionText(d));
+    showToast('Atención registrada y lista para WhatsApp.');
+    limpiarFormulario();
+  }
+
+  function abrirWhatsApp(texto) {
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+  }
+  function copiarTicket() {
+    copyTextSafe(document.getElementById('wa-preview').textContent, 'Reporte copiado.');
+  }
+
+  /* ---- REPORTE DIARIO (12h / 24h) ---- */
+  function addDaysISO(iso, days) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + days));
+    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+  }
+  function getHourMin(hStr) {
+    const m = String(hStr || '').match(/(\d{1,2}):(\d{2})/);
+    return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+  }
+  function getFilteredByDate() {
+    const modo = document.getElementById('reporte-modo').value;
+    if (modo === 'todas') return registros.slice();
+    const fecha = document.getElementById('reporte-fecha').value || todayISO();
+    const fechaSig = addDaysISO(fecha, 1);
+
+    return registros.filter(r => {
+      const rf = String(r.fecha || '').slice(0, 10);
+      if (modo === 'dia') return rf === fecha;
+      if (rf !== fecha && rf !== fechaSig) return false;
+      const t = getHourMin(r.horaIngreso);
+      if (t === null) return rf === fecha;
+      if (modo === '24h') return (rf === fecha && t >= 420) || (rf === fechaSig && t < 420);
+      if (modo === '12h_dia') return rf === fecha && t >= 420 && t < 1140;
+      if (modo === '12h_noche') return (rf === fecha && t >= 1140) || (rf === fechaSig && t < 420);
+      return rf === fecha;
+    });
+  }
+  function countBy(arr, key) {
+    const map = {};
+    arr.forEach(x => { const k = x[key] || 'Sin especificar'; map[k] = (map[k] || 0) + 1; });
+    return Object.entries(map).sort((a, b) => b[1] - a[1]);
+  }
+  function renderReporte() {
+    const data = getFilteredByDate();
+    const modo = document.getElementById('reporte-modo').value;
+    const fecha = document.getElementById('reporte-fecha').value || todayISO();
+    document.getElementById('reporte-fecha').disabled = (modo === 'todas');
+    document.getElementById('reporte-contador-info').textContent = `Mostrando ${data.length} de ${registros.length} registros`;
+
+    const altas = data.filter(r => (r.estadoActual || '').includes('Alta')).length;
+    const enObs = data.filter(r => (r.estadoActual || '').includes('observación')).length;
+    document.getElementById('reporte-kpis').innerHTML = `
+      <div class="kpi"><div class="num">${data.length}</div><div class="lbl">Total Atenciones</div></div>
+      <div class="kpi green"><div class="num">${altas}</div><div class="lbl">Altas Médicas</div></div>
+      <div class="kpi yellow"><div class="num">${enObs}</div><div class="lbl">En Observación</div></div>
+      <div class="kpi red"><div class="num">${new Set(data.map(r => r.area)).size}</div><div class="lbl">Áreas Activas</div></div>
+    `;
+    const fill = (id, label, rows) => {
+      const el = document.getElementById(id);
+      if (!rows.length) { el.innerHTML = '<tr><td>Sin datos para este periodo.</td></tr>'; return; }
+      el.innerHTML = `<thead><tr><th>${label}</th><th>Cantidad</th></tr></thead><tbody>` +
+        rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td><b>${v}</b></td></tr>`).join('') + '</tbody>';
+    };
+    fill('tabla-areas', 'Área', countBy(data, 'area'));
+    fill('tabla-tipos', 'Tipo de Paciente', countBy(data, 'tipoPaciente'));
+    fill('tabla-estados', 'Estado Actual', countBy(data, 'estadoActual'));
+  }
+
+  function buildResumenText() {
+    const data = getFilteredByDate();
+    const modo = document.getElementById('reporte-modo').value;
+    const fecha = document.getElementById('reporte-fecha').value || todayISO();
+    const etiquetas = {
+      '24h': `Turno 24h (${fecha} 7:00 AM → ${addDaysISO(fecha,1)} 7:00 AM)`,
+      '12h_dia': `Turno Diurno 12h (${fecha} 7:00 AM → 7:00 PM)`,
+      '12h_noche': `Turno Nocturno 12h (${fecha} 7:00 PM → ${addDaysISO(fecha,1)} 7:00 AM)`,
+      'dia': `Día ${fecha}`,
+      'todas': 'Todas las fechas'
+    };
+    const lines = [
+      `📊 *REPORTE DIARIO ENFERMERÍA - INSULARMED*`,
+      `📅 *Periodo:* ${etiquetas[modo]}`,
+      `🔢 *Total Atenciones:* ${data.length}`,
+      ``, `*Por Área:*`
+    ];
+    countBy(data, 'area').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
+    lines.push(``, `*Por Tipo de Paciente:*`);
+    countBy(data, 'tipoPaciente').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
+    lines.push(``, `*Por Estado Actual:*`);
+    countBy(data, 'estadoActual').forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
+    return lines.join('\n');
+  }
+  function enviarResumenWhatsApp() { abrirWhatsApp(buildResumenText()); }
+  function copiarResumen() { copyTextSafe(buildResumenText(), 'Resumen diario copiado.'); }
+
+  function exportarCSV() {
+    const data = getFilteredByDate();
+    const head = ['Fecha','Paciente','Edad','Sexo','Cedula','TipoPaciente','HoraIngreso','HoraEgreso','Estadia','Motivo','Diagnostico','Area','Medico','EstadoActual','SignosVitales','Intervenciones','Observacion','ReportadoPor'];
+    const rows = data.map(r => [
+      r.fecha, r.paciente, r.edad, r.sexo, r.cedula, r.tipoPaciente, r.horaIngreso, r.horaEgreso, r.estadia,
+      r.motivo, r.diagnostico, r.area, r.medico, r.estadoActual, r.signosVitales,
+      Array.isArray(r.intervenciones) ? r.intervenciones.join(' | ') : r.intervenciones,
+      r.observacion, r.reportadoPor
+    ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+    const csv = '\uFEFF' + [head.join(','), ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `reporte_enfermeria_${document.getElementById('reporte-fecha').value || todayISO()}.csv`;
+    a.click();
+    showToast('CSV exportado.');
+  }
+
+  /* ---- HISTORIAL ---- */
+  function renderHistorial() {
+    const q = (document.getElementById('buscar-historial').value || '').toLowerCase();
+    const tbody = document.getElementById('historial-body');
+    const list = registros.map((r, idx) => ({ r, idx })).filter(({ r }) => JSON.stringify(r).toLowerCase().includes(q));
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="14" style="text-align:center; color:#6B7280;">No hay atenciones registradas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(({ r, idx }) => `
+      <tr>
+        <td>${escapeHtml(r.fecha)}</td>
+        <td><b>${escapeHtml(r.paciente)}</b></td>
+        <td>${escapeHtml(r.edad || '-')}<br><small>${escapeHtml(r.sexo || '')}</small></td>
+        <td>${escapeHtml(r.cedula || '-')}</td>
+        <td>${escapeHtml(r.tipoPaciente || '-')}</td>
+        <td>${escapeHtml(r.horaIngreso || '-')} → ${escapeHtml(r.horaEgreso || '-')}</td>
+        <td><b>${escapeHtml(r.estadia || '-')}</b></td>
+        <td>${escapeHtml(r.diagnostico || '-')}</td>
+        <td>${escapeHtml(r.area || '-')}</td>
+        <td>${escapeHtml(r.medico || '-')}</td>
+        <td>${escapeHtml(r.estadoActual || '-')}</td>
+        <td>${escapeHtml(Array.isArray(r.intervenciones) ? r.intervenciones.join(', ') : (r.intervenciones || '-'))}</td>
+        <td>${escapeHtml(r.reportadoPor || '-')}</td>
+        <td class="no-print" style="white-space:nowrap;">
+          <button type="button" class="btn btn-wa" style="padding:5px 8px;" onclick="abrirWhatsApp(formatAtencionText(registros[${idx}]))">📲</button>
+          <button type="button" class="btn btn-red admin-only" style="padding:5px 8px;" onclick="eliminarRegistro(${idx})">🗑️</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+  function eliminarRegistro(i) {
+    if (!currentUser || currentUser.rol !== 'ADMIN') return;
+    registros.splice(i, 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+    renderHistorial();
+    renderReporte();
+    showToast('Registro eliminado.', 'info');
+  }
+
+  /* ---- GOOGLE SHEETS ---- */
+  function updateSheetsStatus() {
+    const url = getSheetsUrl();
+    const pill = document.getElementById('sheet-status');
+    pill.textContent = url ? 'Sheets: Conectado' : 'Sheets: Sin configurar';
+    pill.className = 'status-pill ' + (url ? 'pill-ok' : 'pill-warn');
+  }
+  function guardarUrlSheets() {
+    const url = document.getElementById('sheets-url').value.trim();
+    localStorage.setItem(URL_KEY, url);
+    updateSheetsStatus();
+    closeModal('modal-sheets');
+    if (url) sincronizarDesdeSheets(false);
+  }
+  async function sincronizarDesdeSheets(silencioso = false) {
+    const url = getSheetsUrl();
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.registros)) {
+        registros = data.registros.slice().reverse();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        document.getElementById('last-sync').textContent = 'Últ. sinc.: ' + nowTime();
+        renderHistorial();
+        renderReporte();
+        if (!silencioso) showToast(`Sincronizados ${registros.length} registros.`);
+      }
+    } catch (e) {
+      if (!silencioso) showToast('Error sincronizando con Google Sheets.', 'error');
+    }
+  }
+
+  /* ---- UI & PWA ---- */
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (id === 'reporte') renderReporte();
+    if (id === 'historial') renderHistorial();
+  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('btn-install-app').style.display = 'inline-flex';
+  });
+  async function instalarApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('btn-install-app').style.display = 'none';
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  /* ---- INIT ---- */
+  document.getElementById('reporte-fecha').value = todayISO();
+  document.getElementById('sheets-url').value = getSheetsUrl();
+  updateSheetsStatus();
+  renderIntervenciones();
+  updatePreview();
+  const savedSession = sessionStorage.getItem(SESSION_KEY);
+  if (savedSession) {
+    try { aplicarSesion(JSON.parse(savedSession)); } catch (e) {}
+  }
+  setInterval(() => { if (currentUser && getSheetsUrl()) sincronizarDesdeSheets(true); }, 60000);
+</script>
+</body>
+</html>
