@@ -950,14 +950,9 @@ function doGet() {
   // Usuarios del sistema (puedes agregar o modificar el personal de enfermería aquí)
   const USUARIOS = {
     admin: { pass: 'insular2026', nombre: 'Administrador Insularmed', rol: 'ADMIN' },
-    Paola:  { pass: 'Pao2027**', nombre: 'Lcda. Paola Rojas', rol: 'ENFERMERIA' },
-    Raquel:  { pass: 'Raq2027$$', nombre: 'Lcda. Raquel López', rol: 'ENFERMERIA' },
-    Beatriz:  { pass: 'Bea2027*#*', nombre: 'Lcda. Beatriz Alfonzo', rol: 'ENFERMERIA' },
-    Frangelys:  { pass: 'Fran2027&&*', nombre: 'Lcda. Frangelys Jiménez', rol: 'ENFERMERIA' },
-    Elisa:  { pass: 'Eli2027$#*', nombre: 'Lcda. Elisa Millan', rol: 'ENFERMERIA' },
-    Ismeys:  { pass: 'Ism2027**$#', nombre: 'Lcda. Ismerys Quijada', rol: 'ENFERMERIA' },
-    Emelis:  { pass: 'Eme&$#', nombre: 'Lcda. Emelis Aguilera', rol: 'ENFERMERIA' },
-    Manuel:  { pass: 'Manu2027$##&', nombre: 'Lcdo. Manuel Brito', rol: 'ENFERMERIA' }
+    enf1:  { pass: 'enf123', nombre: 'Lic. María Pérez', rol: 'ENFERMERIA' },
+    enf2:  { pass: 'enf123', nombre: 'Lic. Ana Gómez', rol: 'ENFERMERIA' },
+    enf3:  { pass: 'enf123', nombre: 'Enf. Carlos Silva', rol: 'ENFERMERIA' }
   };
 
   let currentUser = null;
@@ -998,6 +993,30 @@ function doGet() {
   function todayISO() {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function normalizeDateISO(val) {
+    if (!val) return '';
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      return val.getFullYear() + '-' + String(val.getMonth() + 1).padStart(2, '0') + '-' + String(val.getDate()).padStart(2, '0');
+    }
+    const s = String(val).trim();
+    if (!s) return '';
+    // YYYY-MM-DD o timestamp ISO
+    const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s].*)?$/);
+    if (iso) {
+      return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+    }
+    // DD/MM/YYYY o DD-MM-YYYY
+    const dmy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (dmy) {
+      return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+    }
+    // Fecha larga en inglés (ej: "Mon Dec 28 2026 ...") u otros formatos parseables
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) {
+      return parsed.getFullYear() + '-' + String(parsed.getMonth() + 1).padStart(2, '0') + '-' + String(parsed.getDate()).padStart(2, '0');
+    }
+    return '';
   }
   function nowTime() {
     const d = new Date();
@@ -1223,6 +1242,7 @@ function doGet() {
   }
 
   async function saveRecord(d) {
+    d.fecha = normalizeDateISO(d.fecha) || todayISO();
     registros.unshift(d);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
     renderHistorial();
@@ -1286,12 +1306,12 @@ function doGet() {
   function getFilteredByDate() {
     const modo = document.getElementById('reporte-modo').value;
     if (modo === 'todas') return registros.slice();
-    const fecha = document.getElementById('reporte-fecha').value || todayISO();
+    const fecha = normalizeDateISO(document.getElementById('reporte-fecha').value) || todayISO();
     const mes = fecha.slice(0, 7);
     const fechaSig = addDaysISO(fecha, 1);
 
     return registros.filter(r => {
-      const rf = String(r.fecha || '').slice(0, 10);
+      const rf = normalizeDateISO(r.fecha);
       if (modo === 'mes') return rf.slice(0, 7) === mes;
       if (modo === 'dia') return rf === fecha;
       if (rf !== fecha && rf !== fechaSig) return false;
@@ -1422,7 +1442,7 @@ function doGet() {
     }
     tbody.innerHTML = list.map(({ r, idx }) => `
       <tr>
-        <td>${escapeHtml(r.fecha)}</td>
+        <td>${escapeHtml(normalizeDateISO(r.fecha) || r.fecha)}</td>
         <td><b>${escapeHtml(r.paciente)}</b></td>
         <td>${escapeHtml(r.edad || '-')}<br><small>${escapeHtml(r.sexo || '')}</small></td>
         <td>${escapeHtml(r.cedula || '-')}</td>
@@ -1472,7 +1492,10 @@ function doGet() {
       const res = await fetch(url);
       const data = await res.json();
       if (data && data.ok && Array.isArray(data.registros)) {
-        registros = data.registros.slice().reverse();
+        registros = data.registros.map(r => ({
+          ...r,
+          fecha: normalizeDateISO(r.fecha) || todayISO()
+        })).reverse();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
         document.getElementById('last-sync').textContent = 'Últ. sinc.: ' + nowTime();
         renderHistorial();
