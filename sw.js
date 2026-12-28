@@ -1,4 +1,4 @@
-const CACHE_NAME = 'insularmed-enfermeria-v4';
+const CACHE_NAME = 'insularmed-enfermeria-v5';
 const CORE_ASSETS = [
   './',
   './enfermeria.html',
