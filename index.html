@@ -1300,8 +1300,17 @@ function doGet() {
     return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
   }
   function getHourMin(hStr) {
-    const m = String(hStr || '').match(/(\d{1,2}):(\d{2})/);
-    return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+    if (hStr == null || hStr === '') return null;
+    const s = String(hStr).trim().toLowerCase();
+    if (!s) return null;
+    const m = s.match(/(\d{1,2}):(\d{2})/);
+    if (!m) return null;
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    if (isNaN(h) || isNaN(min)) return null;
+    if ((s.includes('p. m.') || s.includes('p.m.') || s.includes('pm')) && h < 12) h += 12;
+    if ((s.includes('a. m.') || s.includes('a.m.') || s.includes('am')) && h === 12) h = 0;
+    return h * 60 + min;
   }
   function getFilteredByDate() {
     const modo = document.getElementById('reporte-modo').value;
@@ -1348,20 +1357,20 @@ function doGet() {
   function renderReporte() {
     const data = getFilteredByDate();
     const modo = document.getElementById('reporte-modo').value;
-    const fecha = document.getElementById('reporte-fecha').value || todayISO();
+    const fecha = normalizeDateISO(document.getElementById('reporte-fecha').value) || todayISO();
     document.getElementById('reporte-fecha').disabled = (modo === 'todas');
     const mesLabel = modo === 'mes' ? ` (Mes: ${fecha.slice(0, 7)})` : '';
-    document.getElementById('reporte-contador-info').textContent = `Mostrando ${data.length} de ${registros.length} registros${mesLabel}`;
-
-    const altas = data.filter(r => (r.estadoActual || '').includes('Alta')).length;
-    const enObs = data.filter(r => (r.estadoActual || '').includes('observación')).length;
-    const pacientesRows = countByPaciente(data);
-    document.getElementById('reporte-kpis').innerHTML = `
-      <div class="kpi"><div class="num">${data.length}</div><div class="lbl">Total Atenciones</div></div>
-      <div class="kpi green"><div class="num">${altas}</div><div class="lbl">Altas Médicas</div></div>
-      <div class="kpi yellow"><div class="num">${enObs}</div><div class="lbl">En Observación</div></div>
-      <div class="kpi red"><div class="num">${pacientesRows.length}</div><div class="lbl">Pacientes Únicos</div></div>
-    `;
+    let extraMsg = '';
+    if (data.length === 0 && registros.length > 0 && modo !== 'todas') {
+      const enFecha = registros.filter(r => normalizeDateISO(r.fecha) === fecha).length;
+      if (enFecha > 0) {
+        extraMsg = ` • Hay ${enFecha} registro(s) en ${fecha} fuera de este turno`;
+      } else {
+        const fechas = [...new Set(registros.map(r => normalizeDateISO(r.fecha)).filter(Boolean))].sort().reverse();
+        if (fechas.length > 0) extraMsg = ` • Última fecha con registros: ${fechas[0]}`;
+      }
+    }
+    document.getElementById('reporte-contador-info').textContent = `Mostrando ${data.length} de ${registros.length} registros${mesLabel}${extraMsg}`;
     const fill = (id, label, rows) => {
       const el = document.getElementById(id);
       if (!rows.length) { el.innerHTML = '<tr><td>Sin datos para este periodo.</td></tr>'; return; }
@@ -1497,6 +1506,15 @@ function doGet() {
           fecha: normalizeDateISO(r.fecha) || todayISO()
         })).reverse();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(registros));
+        const fechaInput = document.getElementById('reporte-fecha');
+        if (fechaInput && registros.length > 0) {
+          const fechaActual = normalizeDateISO(fechaInput.value);
+          const hayEnFecha = registros.some(r => normalizeDateISO(r.fecha) === fechaActual);
+          if (!hayEnFecha) {
+            const fechas = registros.map(r => normalizeDateISO(r.fecha)).filter(Boolean).sort().reverse();
+            if (fechas.length > 0) fechaInput.value = fechas[0];
+          }
+        }
         document.getElementById('last-sync').textContent = 'Últ. sinc.: ' + nowTime();
         renderHistorial();
         renderReporte();
